@@ -72,6 +72,17 @@ input[type=text],input[type=number]{width:100%;font:inherit;font-size:16px;paddi
 .addc{flex:none;border:1px dashed var(--line);border-radius:16px;padding:16px;color:var(--text2);font-size:15px}
 .ring.lg,.ring.lg svg{width:76px;height:76px}.ring.lg b{font-size:16px}
 .acts{margin-left:auto;display:flex;gap:6px}.acts .sm{margin-left:0}
+.view.hm{overflow:hidden}
+.list{flex:1 1 0;min-height:0}
+.list .card{flex:1 1 0;min-height:0;overflow:hidden}
+.bars{flex:1 1 auto;height:auto;min-height:34px;max-height:170px}
+.tight .bars,.tight .bl{display:none}
+.tight .ring.lg,.tight .ring.lg svg{width:60px;height:60px}.tight .ring.lg b{font-size:14px}
+.tight .card{justify-content:center}
+.tiny .card{padding:10px 14px}.tiny .ring.lg,.tiny .ring.lg svg{width:48px;height:48px}.tiny .ring.lg b{font-size:12px}
+.tiny .top .n{font-size:17px}.tiny .info .sub:last-child{display:none}.tiny .logb{padding:8px 14px}
+.tight .addc,.tiny .addc{padding:10px}
+@media (max-height:720px){.tile{padding:8px 12px}.tile b{font-size:20px}.sec{margin-top:12px}.view{padding-top:14px}}
 </style>
 </head>
 <body>
@@ -103,7 +114,7 @@ var X=S.filter(function(s){return s.state==lib});
 if(!X.length)h+='<p class="sub" style="margin-top:20px">Nothing here yet.</p>';
 X.forEach(function(s){h+='<div class="row">'+(lib=='l'?'<div class="tick" aria-hidden="true">&#10003;</div>':'')+'<div><div class="n">'+s.name+'</div><div class="sub">'+(lib=='l'?(s.target/60)+'h, finished '+s.done:fmt(s.min)+' of '+(s.target/60)+'h')+'</div></div>'+(lib=='l'?'':'<div class="acts"><button class="sm" data-edit="'+s.id+'">Edit target</button>'+(lib=='p'?'<button class="sm" data-start="'+s.id+'">Start</button>':'<button class="sm" data-park="'+s.id+'">Park</button>')+'</div>')+'</div>'});
 return h}
-function draw(){try{localStorage.setItem(K,JSON.stringify({S:S,L:L}))}catch(e){}$('view').innerHTML=tab=='home'?home():lb();$('view').className=tab=='home'?'view hm':'view';$('nHome').className=tab=='home'?'on':'';$('nLib').className=tab=='lib'?'on':''}
+function draw(){try{localStorage.setItem(K,JSON.stringify({S:S,L:L}))}catch(e){}$('view').innerHTML=tab=='home'?home():lb();$('view').className=tab=='home'?'view hm':'view';$('nHome').className=tab=='home'?'on':'';$('nLib').className=tab=='lib'?'on':'';fit()}
 function sheet(h){$('sheet').innerHTML=h;$('scrim').className='scrim show'}
 function close(){$('scrim').className='scrim'}
 function snack(t,u){clearTimeout(tm);var q=$('snack');q.style.transform='';q.style.opacity='';$('snackT').textContent=t;$('undo').style.display=u?'':'none';$('snack').className='snack show';tm=setTimeout(function(){$('snack').className='snack'},4000)}
@@ -138,7 +149,9 @@ sn.addEventListener('pointerdown',function(e){if(e.target.closest('button'))retu
 sn.addEventListener('pointermove',function(e){if(sx===null)return;var d=e.clientX-sx;sn.style.transform='translateX('+d+'px)';sn.style.opacity=1-Math.min(Math.abs(d)/220,.8)});
 function swEnd(e){if(sx===null)return;var d=e.clientX-sx;sx=null;sn.style.transition='transform .2s,opacity .2s';if(Math.abs(d)>70){sn.style.transform='translateX('+(d>0?420:-420)+'px)';sn.style.opacity=0;clearTimeout(tm);setTimeout(function(){sn.className='snack';sn.style.transform='';sn.style.opacity=''},200)}else{sn.style.transform='';sn.style.opacity=''}}
 sn.addEventListener('pointerup',swEnd);sn.addEventListener('pointercancel',swEnd);
-function vv(){var v=window.visualViewport;if(v)document.documentElement.style.setProperty('--vh',v.height+'px')}
+function fit(){var l=document.querySelector('.list');if(!l)return;var n=l.querySelectorAll('.card').length,a=l.querySelector('.addc'),per=n?(l.clientHeight-(a?a.offsetHeight+12:0)-(n-1)*12)/n:999;l.classList.toggle('tight',per<175);l.classList.toggle('tiny',per<115)}
+window.addEventListener('resize',fit);
+function vv(){var v=window.visualViewport;if(v)document.documentElement.style.setProperty('--vh',v.height+'px');setTimeout(fit,50)}
 if(window.visualViewport){visualViewport.addEventListener('resize',vv);vv()}
 document.addEventListener('focusin',function(e){if(e.target.tagName=='INPUT')setTimeout(function(){e.target.scrollIntoView({block:'center',behavior:'smooth'})},300)});
 draw();
