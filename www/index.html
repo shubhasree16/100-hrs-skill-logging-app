@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>100 Hours</title>
 <style>
 :root{--bg:#FAF8F5;--surface:#FFFFFF;--line:#E8E3DC;--text:#2B2825;--text2:#7A736B;--teal:#0F766E;--wash:#E3F1EF;--ink:#2B2825;--onink:#FAF8F5;--page:#EFEBE5;color-scheme:light}
@@ -52,64 +52,95 @@ input[type=text],input[type=number]{width:100%;font:inherit;font-size:16px;paddi
 @media (prefers-reduced-motion:no-preference){.ring circle.v{transition:stroke-dashoffset .6s ease}}
 @media (max-width:500px){body{padding:0;align-items:stretch}.phone{max-width:none;height:100dvh;border-radius:0;border:0}.view{padding-top:calc(22px + env(safe-area-inset-top,0px))}}
 .nav{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+@media (max-width:500px){.phone{height:var(--vh,100dvh)}}
+.nav{position:static}.view{padding-bottom:16px}.view.hm{display:flex;flex-direction:column}
+.sheet{max-height:100%;overflow-y:auto}.snack{touch-action:pan-y;bottom:76px}
+.stats{display:flex;gap:10px}
+.tile{flex:1;background:var(--surface);border:.5px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.sec{display:flex;justify-content:space-between;margin:20px 2px 2px;font-size:13px;color:var(--text2)}
+.list{flex:1 0 auto;display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.list .card{flex:1 0 auto;margin:0;flex-direction:column;align-items:stretch;justify-content:space-between;gap:12px;padding:16px}
+.card.empty{align-items:center;text-align:center;justify-content:center}
+.top{display:flex;align-items:center;gap:14px}
+.info{flex:1;display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0}
+.top .n{font-size:20px;font-weight:500}
+.logb{background:var(--ink);color:var(--onink);border-radius:999px;padding:10px 18px;font-size:14px;font-weight:500;flex:none}
+.bars{display:flex;align-items:flex-end;gap:6px;height:34px}
+.bars i{flex:1;background:var(--line);border-radius:4px}.bars i.on{background:var(--teal)}
+.bl{font-size:12px}
+.addc{flex:none;border:1px dashed var(--line);border-radius:16px;padding:16px;color:var(--text2);font-size:15px}
+.ring.lg,.ring.lg svg{width:76px;height:76px}.ring.lg b{font-size:16px}
+.acts{margin-left:auto;display:flex;gap:6px}.acts .sm{margin-left:0}
 </style>
 </head>
 <body>
 <div class="phone" id="app">
   <button class="theme" id="theme" aria-label="Toggle light and dark">Light / dark</button>
   <div class="view" id="view"></div>
-  <button class="fab" id="fab">+ Log time</button>
-  <div class="nav"><button id="nHome" class="on">Home</button><button id="nLib">Library</button></div>
+    <div class="nav"><button id="nHome" class="on">Home</button><button id="nLib">Library</button></div>
   <div class="snack" id="snack"><span id="snackT"></span><button id="undo">Undo</button></div>
   <div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
 </div>
 <script>
 var K='hh1',D=null;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
-D=D||{S:[],L:[]};var S=D.S,L=D.L;
+D=D||{S:[],L:[]};var S=D.S,L=D.L;function nowD(){return new Date().toLocaleDateString('en',{month:'short',year:'numeric'})}S.forEach(function(s){if(s.state=='a'&&s.min>=s.target){s.state='l';s.done=nowD()}});
 function sum(w){var d=new Date();d.setHours(0,0,0,0);var c=w?d.getTime()-6*864e5:d.getTime();return L.filter(function(x){return x.t>=c}).reduce(function(a,x){return a+x.m},0)}
 var tab='home',lib='a',pick=1,mins=30,last=null,tm=null;
 var $=function(i){return document.getElementById(i)};
 function fmt(m){var h=Math.floor(m/60),r=m%60;return h+'h'+(r?' '+r+'m':'')}
 function act(){return S.filter(function(s){return s.state=='a'})}
 function ring(s){var p=Math.min(s.min/s.target,1),c=163.4;return '<div class="ring"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="var(--line)" stroke-width="4"/><circle class="v" cx="30" cy="30" r="26" fill="none" stroke="var(--teal)" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+(c*(1-p)).toFixed(1)+'"/></svg><b>'+Math.floor(p*100)+'%</b></div>'}
-function home(){var t=0;var h='<div class="sub">Today</div><div class="big">'+fmt(sum(0))+'</div><div class="sub">'+fmt(sum(1))+' this week</div><div style="margin-top:22px" class="sub">Active skills</div>';
-act().forEach(function(s){h+='<button class="card" data-edit="'+s.id+'">'+ring(s)+'<div><div class="n">'+s.name+'</div><div class="sub">'+fmt(s.min)+' of '+(s.target/60)+'h</div></div><span class="play" aria-hidden="true">&#9654;</span></button>'});
-if(!act().length)h+='<div class="row"><div><div class="n">Start your first skill</div><div class="sub">Pick one thing to practise for 100 hours.</div></div></div>';
-h+='<button class="ghost" id="add">Add skill</button>';return h}
+function wk(s){var d=new Date();d.setHours(0,0,0,0);var t=d.getTime()+864e5-1,a=[0,0,0,0,0,0,0];L.forEach(function(x){if(x.id!=s.id)return;var i=Math.floor((t-x.t)/864e5);if(i>=0&&i<7)a[6-i]+=x.m});return a}
+function home(){var A=act();var h='<div class="stats"><div class="tile"><span class="sub">Today</span><b>'+fmt(sum(0))+'</b></div><div class="tile"><span class="sub">Last 7 days</span><b>'+fmt(sum(1))+'</b></div></div><div class="sec"><span>Active skills</span><span>'+A.length+' of 3</span></div><div class="list">';
+if(!A.length)h+='<div class="card empty"><div class="n">What do you want to learn?</div><div class="sub">Pick one skill to practise for 100 hours.</div><button class="pri" id="add">Add skill</button></div>';
+A.forEach(function(s){var a=wk(s),mx=Math.max.apply(null,a.concat([1])),left=Math.max(s.target-s.min,0);
+h+='<div class="card"><div class="top">'+ring(s).replace('class="ring"','class="ring lg"')+'<button class="info" data-edit="'+s.id+'" aria-label="Edit '+s.name+'"><span class="n">'+s.name+'</span><span class="sub">'+fmt(s.min)+' of '+(s.target/60)+'h</span><span class="sub">'+fmt(left)+' to go</span></button><button class="logb" data-log="'+s.id+'">+ Log</button></div><div class="bars" aria-hidden="true">'+a.map(function(m){return '<i class="'+(m?'on':'')+'" style="height:'+(m?Math.max(10,Math.round(m/mx*100)):6)+'%"></i>'}).join('')+'</div><div class="sub bl">Last 7 days</div></div>'});
+if(A.length)h+='<button class="addc" id="add">'+(A.length<3?'+ Add skill':'+ Add skill to Parked')+'</button>';
+return h+'</div>'}
 function lb(){var h='<h1>Library</h1><div class="seg"><button data-l="a" class="'+(lib=='a'?'on':'')+'">Active</button><button data-l="p" class="'+(lib=='p'?'on':'')+'">Parked</button><button data-l="l" class="'+(lib=='l'?'on':'')+'">Learnt</button></div>';
-var L=S.filter(function(s){return s.state==lib});
-if(!L.length)h+='<p class="sub" style="margin-top:20px">Nothing here yet.</p>';
-L.forEach(function(s){h+='<div class="row">'+(lib=='l'?'<div class="tick" aria-hidden="true">&#10003;</div>':'')+'<div><div class="n">'+s.name+'</div><div class="sub">'+(lib=='l'?(s.target/60)+'h, finished '+s.done:fmt(s.min)+' of '+(s.target/60)+'h')+'</div></div>'+(lib=='p'?'<button class="sm" data-start="'+s.id+'">Start</button>':lib=='a'?'<button class="sm" data-park="'+s.id+'">Park</button>':'')+'</div>'});
+var X=S.filter(function(s){return s.state==lib});
+if(!X.length)h+='<p class="sub" style="margin-top:20px">Nothing here yet.</p>';
+X.forEach(function(s){h+='<div class="row">'+(lib=='l'?'<div class="tick" aria-hidden="true">&#10003;</div>':'')+'<div><div class="n">'+s.name+'</div><div class="sub">'+(lib=='l'?(s.target/60)+'h, finished '+s.done:fmt(s.min)+' of '+(s.target/60)+'h')+'</div></div>'+(lib=='l'?'':'<div class="acts"><button class="sm" data-edit="'+s.id+'">Edit target</button>'+(lib=='p'?'<button class="sm" data-start="'+s.id+'">Start</button>':'<button class="sm" data-park="'+s.id+'">Park</button>')+'</div>')+'</div>'});
 return h}
-function draw(){try{localStorage.setItem(K,JSON.stringify({S:S,L:L}))}catch(e){}$('view').innerHTML=tab=='home'?home():lb();$('fab').style.display=tab=='home'?'':'none';$('nHome').className=tab=='home'?'on':'';$('nLib').className=tab=='lib'?'on':''}
+function draw(){try{localStorage.setItem(K,JSON.stringify({S:S,L:L}))}catch(e){}$('view').innerHTML=tab=='home'?home():lb();$('view').className=tab=='home'?'view hm':'view';$('nHome').className=tab=='home'?'on':'';$('nLib').className=tab=='lib'?'on':''}
 function sheet(h){$('sheet').innerHTML=h;$('scrim').className='scrim show'}
 function close(){$('scrim').className='scrim'}
-function snack(t,u){clearTimeout(tm);$('snackT').textContent=t;$('undo').style.display=u?'':'none';$('snack').className='snack show';tm=setTimeout(function(){$('snack').className='snack'},4000)}
+function snack(t,u){clearTimeout(tm);var q=$('snack');q.style.transform='';q.style.opacity='';$('snackT').textContent=t;$('undo').style.display=u?'':'none';$('snack').className='snack show';tm=setTimeout(function(){$('snack').className='snack'},4000)}
 function logSheet(){var h='<h1>Log time</h1><div class="chips">';
 act().forEach(function(s){h+='<button class="chip'+(s.id==pick?' on':'')+'" data-p="'+s.id+'">'+s.name+'</button>'});
 h+='</div><div class="center"><div class="big" id="mv">'+mins+'</div><div class="sub">minutes, ended just now</div></div><div class="chips" style="justify-content:center"><button class="chip" data-m="5">+5</button><button class="chip" data-m="15">+15</button><button class="chip" data-m="30">+30</button><button class="chip" data-m="60">+60</button><button class="chip" data-m="0">Clear</button></div><button class="pri" id="save">Save</button><button class="ghost" id="cx">Cancel</button>';sheet(h)}
-function done(s){sheet('<div class="center"><div style="display:flex;justify-content:center;margin:6px 0">'+ring({min:1,target:1})+'</div><h1>100 hours of '+s.name+'</h1><p class="sub" style="margin:8px 0 14px">That is real, focused practice. Well done.</p></div><button class="pri" data-k="'+s.id+'">Keep going</button><button class="ghost" data-n="'+s.id+'">Start next skill</button>')}
+function complete(s){s.state='l';s.done=nowD();draw();setTimeout(function(){done(s)},350)}
+function done(s){sheet('<div class="center"><div style="display:flex;justify-content:center;margin:6px 0">'+ring({min:1,target:1})+'</div><h1>'+(s.target/60)+' hours of '+s.name+'</h1><p class="sub" style="margin:8px 0 14px">Moved to Learnt. That is real, focused practice.</p></div><button class="pri" data-n="'+s.id+'">Start next skill</button><button class="ghost" data-k="'+s.id+'">Keep going (+50h)</button>')}
 function editSheet(s){sheet('<h1>'+s.name+'</h1><p class="sub">'+fmt(s.min)+' logged</p><label class="sub" for="tg" style="display:block;margin-top:14px">Target hours</label><input type="number" id="tg" min="1" value="'+(s.target/60)+'"><button class="pri" data-t="'+s.id+'">Save target</button><button class="ghost" data-del="'+s.id+'">Delete skill</button><button class="ghost" id="cx">Cancel</button>')}
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;var d=t.dataset;
 if(t.id=='nHome'){tab='home';draw()}else if(t.id=='nLib'){tab='lib';draw()}
 else if(d.l){lib=d.l;draw()}
-else if(t.id=='fab'){if(!act().length){snack('Add a skill first',false);return}if(!act().some(function(s){return s.id==pick}))pick=act()[0]&&act()[0].id;mins=30;logSheet()}
+else if(d.log){pick=+d.log;mins=30;logSheet()}
 else if(d.p){pick=+d.p;logSheet()}
 else if(d.m!==undefined){mins=d.m=='0'?0:mins+ +d.m;$('mv').textContent=mins}
 else if(t.id=='cx')close()
-else if(t.id=='save'){if(!mins){snack('Choose a duration first',false);return}var s=S.filter(function(x){return x.id==pick})[0];if(!s)return;var was=s.min;s.min+=mins;last={s:s,m:mins};L.push({t:Date.now(),m:mins,id:s.id});close();draw();var ms=[600,1500,3000,4500].filter(function(x){return was<x&&s.min>=x&&x<s.target})[0];if(was<s.target&&s.min>=s.target)setTimeout(function(){done(s)},350);else snack(ms?(ms/60)+' hours of '+s.name+'. Keep going.':'Added '+mins+' min to '+s.name,true)}
+else if(t.id=='save'){if(!mins){snack('Choose a duration first',false);return}var s=S.filter(function(x){return x.id==pick})[0];if(!s)return;var was=s.min;s.min+=mins;last={s:s,m:mins};L.push({t:Date.now(),m:mins,id:s.id});close();draw();var ms=[600,1500,3000,4500].filter(function(x){return was<x&&s.min>=x&&x<s.target})[0];if(was<s.target&&s.min>=s.target)complete(s);else snack(ms?(ms/60)+' hours of '+s.name+'. Keep going.':'Added '+mins+' min to '+s.name,true)}
 else if(t.id=='undo'){if(last){last.s.min-=last.m;L.pop();last=null;draw();$('snack').className='snack'}}
-else if(d.k){var k=S.filter(function(x){return x.id==+d.k})[0];k.target+=3000;close();draw();snack(k.name+' target is now '+(k.target/60)+'h',false)}
-else if(d.n){var n=S.filter(function(x){return x.id==+d.n})[0];n.state='l';n.done=new Date().toLocaleDateString('en',{month:'short',year:'numeric'});close();tab='lib';lib='p';draw()}
+else if(d.k){var k=S.filter(function(x){return x.id==+d.k})[0];k.target+=3000;k.state='a';delete k.done;close();draw();snack(k.name+' target is now '+(k.target/60)+'h',false)}
+else if(d.n){close();tab='lib';lib=S.some(function(x){return x.state=='p'})?'p':'l';draw()}
 else if(d.edit){editSheet(S.filter(function(x){return x.id==+d.edit})[0])}
 else if(d.del){if(confirm('Delete this skill and its logged time?')){S=S.filter(function(x){return x.id!=+d.del});L=L.filter(function(x){return x.id!=+d.del});close();draw()}}
-else if(d.t){var v=parseInt($('tg').value,10);if(!v||v<1){snack('Enter a target of at least 1 hour',false);return}S.filter(function(x){return x.id==+d.t})[0].target=v*60;close();draw()}
+else if(d.t){var v=parseInt($('tg').value,10);if(!v||v<1){snack('Enter a target of at least 1 hour',false);return}var sk=S.filter(function(x){return x.id==+d.t})[0];sk.target=v*60;close();draw();if(sk.state=='a'&&sk.min>=sk.target)complete(sk)}
 else if(d.start){if(act().length>=3){snack('You have 3 active skills. Park one first.',false);return}S.filter(function(x){return x.id==+d.start})[0].state='a';draw()}
 else if(d.park){S.filter(function(x){return x.id==+d.park})[0].state='p';draw()}
 else if(t.id=='add'){sheet('<h1>New skill</h1><input type="text" id="nm" placeholder="Spanish, Rust, Guitar" aria-label="Skill name"><button class="pri" id="mk">Add skill</button><button class="ghost" id="cx">Cancel</button>')}
 else if(t.id=='mk'){var nm=$('nm').value.trim();if(!nm){snack('Enter a skill name',false);return}var st=act().length<3?'a':'p';S.push({id:Date.now(),name:nm,min:0,target:6000,state:st});close();draw();if(st=='p')snack('Active limit reached. Added to Parked.',false)}
 else if(t.id=='theme'){var r=document.documentElement,dk=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dk?'light':'dark'}});
 $('scrim').addEventListener('click',function(e){if(e.target.id=='scrim')close()});
+var sx=null,sn=$('snack');
+sn.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;sx=e.clientX;try{sn.setPointerCapture(e.pointerId)}catch(x){}sn.style.transition='none'});
+sn.addEventListener('pointermove',function(e){if(sx===null)return;var d=e.clientX-sx;sn.style.transform='translateX('+d+'px)';sn.style.opacity=1-Math.min(Math.abs(d)/220,.8)});
+function swEnd(e){if(sx===null)return;var d=e.clientX-sx;sx=null;sn.style.transition='transform .2s,opacity .2s';if(Math.abs(d)>70){sn.style.transform='translateX('+(d>0?420:-420)+'px)';sn.style.opacity=0;clearTimeout(tm);setTimeout(function(){sn.className='snack';sn.style.transform='';sn.style.opacity=''},200)}else{sn.style.transform='';sn.style.opacity=''}}
+sn.addEventListener('pointerup',swEnd);sn.addEventListener('pointercancel',swEnd);
+function vv(){var v=window.visualViewport;if(v)document.documentElement.style.setProperty('--vh',v.height+'px')}
+if(window.visualViewport){visualViewport.addEventListener('resize',vv);vv()}
+document.addEventListener('focusin',function(e){if(e.target.tagName=='INPUT')setTimeout(function(){e.target.scrollIntoView({block:'center',behavior:'smooth'})},300)});
 draw();
 </script>
 </body>
