@@ -17,6 +17,8 @@ jobs:
           java-version: 17
       - run: npm install
       - run: npx cap add android
+      - name: Generate app icons
+        run: npx capacitor-assets generate --android
       # Keeps the app fully offline: no network permission. If the app ever opens blank, delete this step.
       - name: Remove INTERNET permission
         run: sed -i '/android.permission.INTERNET/d' android/app/src/main/AndroidManifest.xml
